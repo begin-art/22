@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>BEGIN MOMENTS · 大型活动AI专属视频工厂</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #f0f0f0;
+            overflow-x: hidden;
+        }
+        .global-scroll {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+        .slide {
+            scroll-snap-align: start;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            padding: 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.8s ease;
+        }
+        .slide.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .slide::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.85) 100%);
+            z-index: 1;
+        }
+        .content {
+            position: relative;
+            z-index: 2;
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .glass-card {
+            background: rgba(12, 12, 24, 0.72);
+            backdrop-filter: blur(16px);
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 2.2rem 2.4rem;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 35px 55px rgba(0,0,0,0.6);
+        }
+        .section-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff5e3a, #ff3a1a);
+            padding: 0.3rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 2px 8px rgba(255,94,58,0.3);
+        }
+        h1 {
+            font-size: 4.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #FFFFFF, #ffb88c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        h2 {
+            font-size: 2.3rem;
+            font-weight: 700;
+            border-left: 5px solid #ff5e3a;
+            padding-left: 1.3rem;
+            margin: 0.6rem 0 1.4rem 0;
+            line-height: 1.2;
+        }
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 1rem 0 0.8rem;
+            color: #ffc859;
+        }
+        .sub {
+            color: #ccc;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        .grid-2, .grid-3, .grid-4 {
+            display: grid;
+            gap: 1.8rem;
+            margin: 1.8rem 0;
+        }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #fff, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+            display: inline-block;
+        }
+        .info-card {
+            background: rgba(0,0,0,0.55);
+            border-radius: 28px;
+            padding: 1.3rem;
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: all 0.25s ease;
+            backdrop-filter: blur(4px);
+        }
+        .info-card:hover {
+            transform: translateY(-6px);
+            background: rgba(255,95,58,0.2);
+            border-color: #ff5e3a;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.3);
+        }
+        .top-nav {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(12px);
+            padding: 0.5rem 1.2rem;
+            border-radius: 80px;
+            width: fit-content;
+            margin: 0 auto;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #ddd;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+        }
+        .nav-btn.active {
+            background: #ff5e3a;
+            color: white;
+            box-shadow: 0 4px 12px rgba(255,94,58,0.4);
+        }
+        .nav-btn:hover {
+            background: rgba(255,94,58,0.7);
+            color: white;
+        }
+        .sub-dots {
+            position: fixed;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 99;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(0,0,0,0.4);
+            padding: 10px 6px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+        .sub-dot {
+            width: 8px;
+            height: 8px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .sub-dot.active {
+            background: #ff5e3a;
+            transform: scale(1.4);
+            box-shadow: 0 0 6px #ff5e3a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(0,0,0,0.5);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 0.9rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        th {
+            background: #ff5e3a;
+            color: white;
+            font-weight: 600;
+        }
+        .timeline-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin: 1.8rem 0;
+        }
+        .timeline-card {
+            flex: 1;
+            background: rgba(0,0,0,0.6);
+            border-radius: 24px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .timeline-card:hover {
+            background: #ff5e3a30;
+            transform: translateY(-3px);
+        }
+        .btn-outline {
+            display: inline-block;
+            border: 2px solid #ff5e3a;
+            padding: 0.7rem 2rem;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            transition: 0.2s;
+            margin-top: 1rem;
+            cursor: default;
+            background: rgba(0,0,0,0.3);
+        }
+        @media (max-width: 800px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            h1 { font-size: 2.6rem; }
+            h2 { font-size: 1.7rem; }
+            .glass-card { padding: 1.3rem; }
+            .top-nav { display: none; }
+            .sub-dots { right: 8px; gap: 6px; }
+        }
+        .global-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .global-scroll::-webkit-scrollbar-track {
+            background: #111;
+        }
+        .global-scroll::-webkit-scrollbar-thumb {
+            background: #ff5e3a;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="global-scroll" id="globalScroll">
+    <!-- 封面 -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/290324/pexels-photo-290324.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content" style="text-align: center;">
+            <div class="glass-card">
+                <div class="section-badge">AI POWERED STUDIO</div>
+                <h1 style="font-size: 4.8rem;">BEGIN MOMENTS</h1>
+                <p style="font-size: 1.6rem; font-weight: 500; margin: 0.5rem 0;">大型活动AI专属视频工厂</p>
+                <div style="height: 1rem;"></div>
+                <p>⚡ 当天活动 · 晚上出片 ⚡ ｜ 百人并发 · 最新多模态大模型</p>
+                <div style="margin-top: 2rem;"><span class="stat-number">100+</span> 客户同时出片 &nbsp;|&nbsp; <span class="stat-number">90倍</span> 效率提升</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 公司实力 -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">关于 BEGIN</div>
+                <h2>吉林省黑盒传媒 · BEGIN影视厂牌</h2>
+                <p class="sub">深耕汽车/科技/会展领域，7年大型活动影像服务经验，累积10,000+小时垂直数据，自研AI视频生成引擎。</p>
+                <div class="grid-2">
+                    <div class="info-card"><strong>🎬 业务定位</strong><br>高端活动影像+AI智能内容工厂</div>
+                    <div class="info-card"><strong>🏆 服务品牌</strong><br>一汽-大众、华为、捷途、印第安等一线品牌</div>
+                    <div class="info-card"><strong>📊 数据资产</strong><br>千万级标签素材库，覆盖试驾/发布会/车主活动</div>
+                    <div class="info-card"><strong>🚀 使命</strong><br>让每个参与者拥有专属高光时刻</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功案例 二级界面（两页） -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/2166711/pexels-photo-2166711.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">标杆项目 · 上</div>
+                <h2>🏆 经典案例集锦</h2>
+                <div class="grid-2">
+                    <div class="info-card"><strong>🚗 2025一汽大众全新揽境试驾</strong><br>200+客户专属高光视频，活动当晚交付，分享率42%</div>
+                    <div class="info-card"><strong>❄️ 2025一汽大众冰雪体验季</strong><br>极寒环境实时出片，单日生成150条专属视频</div>
+                    <div class="info-card"><strong>☀️ 大众品牌夏日试驾活动</strong><br>多城市联动，AI自动识别车型与车主互动瞬间</div>
+                    <div class="info-card"><strong>🏥 第三届世界中医药科技大会</strong><br>国际会展，为300+嘉宾生成参展专属纪念视频</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/1190298/pexels-photo-1190298.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">标杆项目 · 下</div>
+                <h2>🏆 更多行业标杆</h2>
+                <div class="grid-2">
+                    <div class="info-card"><strong>⚡ 捷途山海T2产品力事件传播</strong><br>事件营销+AI快剪，全网曝光量破千万</div>
+                    <div class="info-card"><strong>🏍️ 印第安中国2024车主大会</strong><br>500+车主，每人专属骑行高光，社群自发传播</div>
+                    <div class="info-card"><strong>📱 华为尚界SHB光轨视频</strong><br>科技感AI光轨特效，品牌视觉统一输出</div>
+                    <div class="info-card"><strong>🎤 一汽-大众年度品牌盛典</strong><br>实时红毯专属视频，VIP满意度提升90%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 行业痛点剖析（2页）-->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/669615/pexels-photo-669615.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">行业困境</div>
+                <h2>⚠️ 传统视频产出三大痛点</h2>
+                <div class="grid-3">
+                    <div><span class="stat-number">时间窗口</span><br>活动仅1-3天，客户期望2小时内拿到视频，人工剪辑需6-8小时/条</div>
+                    <div><span class="stat-number">个性化缺失</span><br>过去1场→1条官方片；现在1场→N条专属片，传统无法批量定制</div>
+                    <div><span class="stat-number">素材浪费</span><br>90%拍摄素材闲置，客户只能得到通用片段，毫无专属感</div>
+                </div>
+                <p class="sub" style="margin-top: 1rem;">后果：传播滞后，客户体验平庸，活动热度流失</p>
+            </div>
+        </div>
+    </div>
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/2102415/pexels-photo-2102415.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">成本分析</div>
+                <h2>📉 人工剪辑的隐性成本</h2>
+                <table>
+                    <thead> <tr><th>规模</th><th>人工团队成本</th><th>交付周期</th><th>客户满意度</th></tr> </thead>
+                    <tbody>
+                        <tr><td>100人活动</td><td>3剪辑师×5天</td><td>5-7天</td><td>62%</td></tr>
+                        <tr><td>300人活动</td><td>5剪辑师×10天</td><td>10-14天</td><td>48%</td></tr>
+                    </tbody>
+                </table>
+                <p class="sub">AI替代后，成本降低70%，交付周期压缩至当天</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 解决方案概述 -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">解决方案</div>
+                <h2>✨ BEGIN MOMENTS · AI专属视频工厂</h2>
+                <p>基于最新大模型的智能视频生成系统，在大型活动现场实现“多客户、同时出、即时交付”。</p>
+                <div class="timeline-row">
+                    <div class="timeline-card">📹 多路采集</div>
+                    <div class="timeline-card">🧠 AI识别</div>
+                    <div class="timeline-card">✂️ 自动剪辑</div>
+                    <div class="timeline-card">📲 即时交付</div>
+                </div>
+                <div class="info-card" style="text-align:center;">边拍边剪 · 百人并发 · 专属定制</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 核心技术 大数据统计 -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/3769747/pexels-photo-3769747.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">核心技术 ① / ④</div>
+                <h2>📊 大数据统计引擎</h2>
+                <div class="grid-2">
+                    <div><span class="stat-number">10,000+</span> 小时活动视频库<br>✅ 千万级标签（人物/车型/表情/动作/场景）</div>
+                    <div><span class="stat-number">实时反馈</span><br>完播率、分享率动态调整剪辑策略</div>
+                    <div><span class="stat-number">高光阈值模型</span><br>车速＞80km/h、欢呼分贝＞85dB自动截取</div>
+                    <div><span class="stat-number">用户偏好学习</span><br>基于200+场活动数据，AI学会“什么镜头让人想分享”</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 多风格剪辑 -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/7249925/pexels-photo-7249925.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">核心技术 ② / ④</div>
+                <h2>🎨 多风格剪辑系统</h2>
+                <div class="grid-3">
+                    <div class="info-card">🏁 运动竞速<br>卡点快切+动感BGM+引擎音效</div>
+                    <div class="info-card">❤️ 温情记录<br>慢镜头+柔光+叙事字幕</div>
+                    <div class="info-card">🤖 科技先锋<br>光轨特效+电子音+赛博字体</div>
+                    <div class="info-card">📽️ 纪实纪录<br>平稳剪辑+人物采访穿插</div>
+                    <div class="info-card">🏷️ 品牌定制<br>一键嵌入Logo/色卡/专属开场</div>
+                    <div class="info-card">🌄 季节/场景自适应<br>冰雪→冷色调+激昂音乐；夏日→明亮+轻快</div>
+                </div>
+                <p class="sub">大模型自动匹配最适配风格，也可客户自定义</p>
+            </div>
+        </div>
+    </div>
+    <!-- 最新大模型 -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/5473955/pexels-photo-5473955.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">核心技术 ③ / ④</div>
+                <h2>🧠 多模态大模型 (MLLM) 深度理解</h2>
+                <div class="grid-2">
+                    <div><strong>视觉语言理解</strong><br>「揽境越野环节，驾驶员展示通过性，表情兴奋」→ 自动标记高光</div>
+                    <div><strong>时空定位</strong><br>跨多机位精准追踪每位客户，误差＜2秒</div>
+                    <div><strong>智能剪辑模型</strong><br>电影语法引擎+镜头质量评分，专业级转场</div>
+                    <div><strong>端到端生成</strong><br>直播流实时处理，批量渲染百人同时出片</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 技术架构流程 -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/1249150/pexels-photo-1249150.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">核心技术 ④ / ④</div>
+                <h2>⚙️ 全自动处理流程</h2>
+                <div class="timeline-row">
+                    <div>采集</div><div>→</div><div>实时上传</div><div>→</div><div>多模态识别</div><div>→</div><div>智能剪辑</div><div>→</div><div>渲染输出</div><div>→</div><div>即时推送</div>
+                </div>
+                <p class="sub">所有步骤无需人工干预，云端并行计算，确保活动结束前批量出片</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 时间效率（2页）-->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/2958269/pexels-photo-2958269.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">效率革命 ① / ②</div>
+                <h2>⚡ 量化效率提升</h2>
+                <div class="grid-2">
+                    <div><span class="stat-number">30倍+</span><br>素材筛选效率</div>
+                    <div><span class="stat-number">90倍+</span><br>单条成片制作速度</div>
+                    <div><span class="stat-number">100+并发</span><br>同时处理专属视频</div>
+                    <div><span class="stat-number">98%↓</span><br>交付周期压缩（1-3周→当天）</div>
+                </div>
+                <div class="info-card">承诺：200人试驾活动，活动结束当晚全部交付，客户离场前即获专属高光视频。</div>
+            </div>
+        </div>
+    </div>
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content">
+            <div class="glass-card">
+                <div class="section-badge">效率革命 ② / ②</div>
+                <h2>⏳ 200人试驾活动 · 真实时间线</h2>
+                <table>
+                    <thead> <tr><th>时间</th><th>传统人工</th><th>BEGIN MOMENTS</th></tr> </thead>
+                    <tbody>
+                        <tr><td>08:00-12:00</td><td>拍摄</td><td>拍摄+实时上传云端</td></tr>
+                        <tr><td>12:00-13:00</td><td>素材暂存</td><td>AI自动拆条+识别客户ID+专属文件夹</td></tr>
+                        <tr><td>13:00-17:00</td><td>继续拍摄</td><td>边拍边处理，部分客户预览版已生成</td></tr>
+                        <tr><td>17:00-18:00</td><td>素材拷贝/筛选</td><td>批量渲染启动</td></tr>
+                        <tr><td>18:00-20:00</td><td>人工完成1-2条</td><td>🔥 全部200条专属视频渲染完成</td></tr>
+                        <tr><td>20:00-21:00</td><td>仍在第3条</td><td>📲 全量推送客户手机/邮箱</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 应用场景（3页）-->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/3769747/pexels-photo-3769747.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content"><div class="glass-card"><div class="section-badge">场景 ① / ③</div><h2>🚘 汽车试驾活动</h2><p>每位试驾者获得专属试驾高光视频，含本人驾驶镜头、车型特写、动态表现。支持一键分享，形成二次传播。</p><div class="info-card">成果：试驾转化率提升35%，UGC内容增长200%</div></div></div>
+    </div>
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/2166711/pexels-photo-2166711.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content"><div class="glass-card"><div class="section-badge">场景 ② / ③</div><h2>🏍️ 车主大会/粉丝活动</h2><p>每位车主专属纪念视频，包含签到、互动、巡游等个人画面，增强归属感与品牌忠诚度。</p><div class="info-card">成果：社群活跃度提升50%，车主自发成为品牌传播者</div></div></div>
+    </div>
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content"><div class="glass-card"><div class="section-badge">场景 ③ / ③</div><h2>📱 发布会 & 会展</h2><p>嘉宾专属签到/互动视频，参展商专属记录，提升VIP体验，延长活动传播周期。</p><div class="info-card">成果：嘉宾满意度92%，活动话题热度延长3天</div></div></div>
+    </div>
+
+    <!-- 客户价值 & 竞争壁垒 -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/1249150/pexels-photo-1249150.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content"><div class="glass-card"><div class="section-badge">价值回报</div><h2>💰 投资回报率 (ROI) 测算</h2><div class="grid-2"><div><span class="stat-number">-70%</span><br>后期制作成本</div><div><span class="stat-number">+300%</span><br>客户自发分享率</div><div><span class="stat-number">+200%</span><br>活动传播周期</div><div><span class="stat-number">+45%</span><br>客户满意度</div></div><p class="sub">以一场200人试驾活动为例，传统成本约8万元，AI方案仅2.5万元，且产出200条高质量专属视频，传播价值无法估量。</p></div></div>
+    </div>
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/5473955/pexels-photo-5473955.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content"><div class="glass-card"><div class="section-badge">护城河</div><h2>🔒 BEGIN MOMENTS 独特优势</h2><div class="grid-2"><div>✅ 垂直领域10,000+小时活动数据训练，通用模型无法匹敌</div><div>✅ 自研时空定位算法，误差<2秒，精准追踪每位客户</div><div>✅ 边拍边剪架构，支持直播流实时处理</div><div>✅ 深度绑定一线品牌活动经验，行业know-how深厚</div></div></div></div>
+    </div>
+
+    <!-- 未来展望 & 路线图 -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/7249925/pexels-photo-7249925.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content"><div class="glass-card"><div class="section-badge">Roadmap</div><h2>🔮 未来迭代路线图</h2><div class="grid-4"><div><strong>V1.0 (当前)</strong><br>多客户专属成片自动生成</div><div><strong>V2.0 (6个月)</strong><br>AI配音+AI音乐生成</div><div><strong>V3.0 (12个月)</strong><br>直播流实时剪辑+即时分发</div><div><strong>V4.0 (18个月)</strong><br>跨活动素材库+千人千面推荐</div></div><p class="sub">前沿预研：Diffusion补拍缺失镜头 · 多语言字幕 · 轻量化本地部署</p></div></div>
+    </div>
+
+    <!-- 结尾页 -->
+    <div class="slide" style="background-image: url('https://images.pexels.com/photos/290324/pexels-photo-290324.jpeg?auto=compress&cs=tinysrgb&w=1600');">
+        <div class="content" style="text-align: center;"><div class="glass-card"><div class="section-badge">BEGIN MOMENTS</div><h2 style="border-left: none;">让每个瞬间，都成为专属高光</h2><div style="margin: 1.5rem 0;"><p>📧 hello@beginmoments.cn &nbsp;|&nbsp; 📞 400-6688-BEGIN</p><p>吉林省长春市 · 吉林动漫游戏原创产业园</p></div><div class="btn-outline" style="cursor: default;">预约演示</div></div></div>
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById('globalScroll');
+    const slides = document.querySelectorAll('.slide');
+    const topNavBtns = document.querySelectorAll('.nav-btn');
+    const subDotsContainer = document.getElementById('subDots');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.2 });
+    slides.forEach(slide => observer.observe(slide));
+
+    function buildSubDots() {
+        subDotsContainer.innerHTML = '';
+        slides.forEach((_, idx) => {
+            const dot = document.createElement('div');
+            dot.classList.add('sub-dot');
+            dot.setAttribute('data-index', idx);
+            dot.addEventListener('click', () => {
+                container.scrollTo({ top: slides[idx].offsetTop, behavior: 'smooth' });
+            });
+            subDotsContainer.appendChild(dot);
+        });
+        updateActive();
+    }
+
+    function updateActive() {
+        const scrollTop = container.scrollTop;
+        let activeIndex = 0;
+        for (let i = 0; i < slides.length; i++) {
+            const top = slides[i].offsetTop;
+            const bottom = top + slides[i].clientHeight;
+            if (scrollTop + 200 >= top && scrollTop + 200 <= bottom) {
+                activeIndex = i;
+                break;
+            }
+        }
+        document.querySelectorAll('.sub-dot').forEach((dot, idx) => {
+            if (idx === activeIndex) dot.classList.add('active');
+            else dot.classList.remove('active');
+        });
+
+        let sectionMap = 0;
+        if (activeIndex >= 1 && activeIndex <= 1) sectionMap = 1;
+        else if (activeIndex >= 2 && activeIndex <= 3) sectionMap = 2;
+        else if (activeIndex >= 4 && activeIndex <= 5) sectionMap = 3;
+        else if (activeIndex >= 6 && activeIndex <= 12) sectionMap = 4;
+        else if (activeIndex >= 13 && activeIndex <= 14) sectionMap = 5;
+        else if (activeIndex >= 15 && activeIndex <= 17) sectionMap = 6;
+        else if (activeIndex >= 18 && activeIndex <= 20) sectionMap = 7;
+        else if (activeIndex >= 21 && activeIndex <= 22) sectionMap = 8;
+        else sectionMap = 0;
+
+        topNavBtns.forEach((btn, idx) => {
+            if (idx === sectionMap) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+
+    topNavBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+            let targetIndex = 0;
+            const sections = [0, 1, 2, 4, 6, 13, 15, 18, 21];
+            targetIndex = sections[idx] || 0;
+            container.scrollTo({ top: slides[targetIndex].offsetTop, behavior: 'smooth' });
+        });
+    });
+
+    container.addEventListener('scroll', updateActive);
+    window.addEventListener('resize', updateActive);
+    buildSubDots();
+    slides.forEach(slide => {
+        const rect = slide.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) slide.classList.add('visible');
+    });
+</script>
+</body>
+</html>
